@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>UMN Bank</title>
+
+<style>
+body{
+    background:black;
+    color:white;
+    font-family:Arial;
+    margin:0;
+}
+
+.header{
+    background:darkred;
+    padding:20px;
+    text-align:center;
+}
+
+.container{
+    padding:15px;
+}
+
+.box{
+    background:#111;
+    border:2px solid green;
+    border-radius:12px;
+    padding:15px;
+    margin-bottom:20px;
+}
+
+select,input,button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    box-sizing:border-box;
+}
+
+select,input{
+    background:#222;
+    color:white;
+}
+
+button{
+    background:green;
+    color:white;
+    font-weight:bold;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+th,td{
+    border-bottom:1px solid #333;
+    padding:10px;
+    text-align:left;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h1>🏦 UNITED MELON NATIONS BANK</h1>
+<p>Infinite Crowns • Infinite Seeds</p>
+</div>
+
+<div class="container">
+
+<div class="box">
+<h2>Transfer Seeds</h2>
+
+<select id="seedFrom"></select>
+<select id="seedTo"></select>
+
+<input id="seedAmount" type="number" placeholder="Amount">
+
+<button onclick="sendSeeds()">Send Seeds</button>
+</div>
+
+<div class="box">
+<h2>Transfer Crowns</h2>
+
+<select id="crownFrom"></select>
+<select id="crownTo"></select>
+
+<input id="crownAmount" type="number" placeholder="Amount">
+
+<button onclick="sendCrowns()">Send Crowns</button>
+</div>
+
+<div class="box">
+<h2>Citizen Accounts</h2>
+
+<table>
+<thead>
+<tr>
+<th>Citizen</th>
+<th>Seeds</th>
+<th>Crowns</th>
+</tr>
+</thead>
+
+<tbody id="accounts"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+var defaultCitizens = {
+    "Keng Macsen": {
+        seeds: "Infinite",
+        crowns: "Infinite"
+    },
+
+    "James Forrester": {
+        seeds: 0,
+        crowns: 0
+    },
+
+    "Baxter Piper": {
+        seeds: 0,
+        crowns: 0
+    },
+
+    "Jonah Tabner": {
+        seeds: 0,
+        crowns: 0
+    },
+
+    "Zachery Warral": {
+        seeds: 0,
+        crowns: 0
+    },
+
+    "Elliot Davies": {
+        seeds: 0,
+        crowns: 0
+    }
+};
+
+var citizens =
+    JSON.parse(localStorage.getItem("umnBank"))
+    || defaultCitizens;
+
+function saveData(){
+
+    localStorage.setItem(
+        "umnBank",
+        JSON.stringify(citizens)
+    );
+}
+
+function fillSelects(){
+
+    var names = Object.keys(citizens);
+
+    var selects = [
+        document.getElementById("seedFrom"),
+        document.getElementById("seedTo"),
+        document.getElementById("crownFrom"),
+        document.getElementById("crownTo")
+    ];
+
+    for(var i=0;i<selects.length;i++){
+
+        selects[i].innerHTML = "";
+
+        for(var j=0;j<names.length;j++){
+
+            var option =
+                document.createElement("option");
+
+            option.value = names[j];
+            option.text = names[j];
+
+            selects[i].appendChild(option);
+        }
+    }
+}
+
+function renderAccounts(){
+
+    var table =
+        document.getElementById("accounts");
+
+    table.innerHTML = "";
+
+    var names = Object.keys(citizens);
+
+    for(var i=0;i<names.length;i++){
+
+        var name = names[i];
+
+        table.innerHTML +=
+        "<tr>" +
+        "<td>" + name + "</td>" +
+        "<td>" + citizens[name].seeds + "</td>" +
+        "<td>" + citizens[name].crowns + "</td>" +
+        "</tr>";
+    }
+}
+
+function sendSeeds(){
+
+    var from =
+        document.getElementById("seedFrom").value;
+
+    var to =
+        document.getElementById("seedTo").value;
+
+    var amount =
+        parseInt(
+            document.getElementById("seedAmount").value
+        );
+
+    if(!amount) return;
+
+    if(citizens[from].seeds !== "Infinite"){
+
+        citizens[from].seeds -= amount;
+    }
+
+    if(citizens[to].seeds !== "Infinite"){
+
+        citizens[to].seeds += amount;
+    }
+
+    saveData();
+    renderAccounts();
+}
+
+function sendCrowns(){
+
+    var from =
+        document.getElementById("crownFrom").value;
+
+    var to =
+        document.getElementById("crownTo").value;
+
+    var amount =
+        parseInt(
+            document.getElementById("crownAmount").value
+        );
+
+    if(!amount) return;
+
+    if(citizens[from].crowns !== "Infinite"){
+
+        citizens[from].crowns -= amount;
+    }
+
+    if(citizens[to].crowns !== "Infinite"){
+
+        citizens[to].crowns += amount;
+    }
+
+    saveData();
+    renderAccounts();
+}
+
+fillSelects();
+renderAccounts();
+</script>
+
+</body>
+</html>
